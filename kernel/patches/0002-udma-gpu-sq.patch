@@ -1,0 +1,22 @@
+Subject: [PATCH] ub/udma: reserve a create-jetty bit for a GPU-backed SQ
+
+Use one bit from the existing reserved word of udma_create_jetty_ucmd.
+Leave the following fields at their existing offsets. The registration
+of a GPU memory segment uses a separate command.
+
+Base: 07d554b4b2ca83070eddb60dd4bbb77ee03a336c
+
+diff --git a/include/uapi/ub/urma/udma/udma_abi.h b/include/uapi/ub/urma/udma/udma_abi.h
+index 21e8ad43438e9b997a2c7f0a205c14242815dff7..ece8bddaeee40ff4c970665b38ecb220eb060e47 100644
+--- a/include/uapi/ub/urma/udma/udma_abi.h
++++ b/include/uapi/ub/urma/udma/udma_abi.h
+@@ -76,7 +76,8 @@ struct udma_create_jetty_ucmd {
+ 	__u32 non_pin : 1;
+ 	__u32 is_hugepage : 1;
+ 	__u32 dtu_en : 1;
+-	__u32 rsv : 28;
++	__u32 is_gpu_seg : 1;	/* MXGDA: SQ buffer lives in GPU memory (GDR-style) */
++	__u32 rsv : 27;
+ 	__u32 jetty_type;
+ 	__aligned_u64 jfr_sleep_buf;
+ 	__u32 jfs_id;

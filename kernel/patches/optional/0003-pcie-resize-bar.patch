@@ -1,0 +1,24 @@
+Subject: [PATCH] PCI: allow BAR resize when the host preserves resources
+
+Optional platform experiment derived from TongX123/kernel 0430649.
+This changes pci_resize_resource() for all devices on the host.
+It does not select a BAR size. Keep it out of the default MetaX path.
+
+Base: 07d554b4b2ca83070eddb60dd4bbb77ee03a336c
+
+diff --git a/drivers/pci/setup-res.c b/drivers/pci/setup-res.c
+index c6d933ddfd46491c60bc2e9501bf5ac7610cbcd8..32f18f47ecb7e204d0871a479ce2b5dd69cadc0d 100644
+--- a/drivers/pci/setup-res.c
++++ b/drivers/pci/setup-res.c
+@@ -435,10 +435,8 @@ int pci_resize_resource(struct pci_dev *dev, int resno, int size)
+ 	u32 sizes;
+ 	u16 cmd;
+ 
+-	/* Check if we must preserve the firmware's resource assignment */
++	/* Optional lab policy: allow ReBAR with firmware-assigned resources. */
+ 	host = pci_find_host_bridge(dev->bus);
+-	if (host->preserve_config)
+-		return -ENOTSUPP;
+ 
+ 	/* Make sure the resource isn't assigned before resizing it. */
+ 	if (!(res->flags & IORESOURCE_UNSET))
